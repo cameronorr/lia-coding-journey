@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Critter } from '../components/Critter'
+import { Critter, nameOf, type Creature } from '../components/Critter'
+import { isPlayer } from '../components/players'
 import { lessons } from '../content'
 import { changePassword, deleteAccount, makeAccount, Problem, signIn, signOut, useSync, type Sync } from '../lib/account'
 import { useLink, useSave, type Link } from '../lib/store'
@@ -35,11 +36,11 @@ function useTask() {
   return { busy, problem, run }
 }
 
-function Portrait({ who, name, mood }: { who: 'bao' | 'kiwi'; name: string; mood?: 'happy' }) {
+function Portrait({ who, mood }: { who: Creature; mood?: 'happy' }) {
   return (
     <figure>
       <Critter who={who} mood={mood} size={200} className={mood ? 'party' : undefined} />
-      <figcaption>{name}</figcaption>
+      <figcaption>{nameOf(who)}</figcaption>
     </figure>
   )
 }
@@ -62,7 +63,7 @@ function Door({ joining, link }: { joining: boolean; link: Link | null }) {
 
   return (
     <div className="talk">
-      <Portrait who="bao" name="Bao" />
+      <Portrait who="bao" />
       <div>
         <h1>{joining ? 'Make an account' : link ? 'Sign in again' : 'Sign in'}</h1>
         <p className="lead">
@@ -154,7 +155,7 @@ function Mine({ link, sync }: { link: Link; sync: Sync }) {
 
   return (
     <div className="talk">
-      <Portrait who="kiwi" name="Kiwi" mood="happy" />
+      <Portrait who={isPlayer(save.me) ? save.me : 'kiwi'} mood="happy" />
       <div>
         <h1>You’re in, {link.username}</h1>
         <p className="lead">
@@ -179,6 +180,9 @@ function Mine({ link, sync }: { link: Link; sync: Sync }) {
           <div className="controls">
             <a className="button main" href="#home">
               Back to the field
+            </a>
+            <a className="button" href="#player">
+              {isPlayer(save.me) ? 'Swap character' : 'Pick a character'}
             </a>
             <button type="button" disabled={leaving.busy} onClick={() => leave(false)}>
               {leaving.busy ? 'One moment…' : 'Sign out'}

@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { CopyButton } from './components/CopyButton'
 import { Critter } from './components/Critter'
+import { You } from './components/Huddle'
 import { lessonById } from './content'
 import { useSync } from './lib/account'
 import { exportSave, importSave, useLink, useSave } from './lib/store'
@@ -9,6 +10,7 @@ import { Home } from './pages/Home'
 import { Lesson } from './pages/Lesson'
 import { Notebook } from './pages/Notebook'
 import { Playbook } from './pages/Playbook'
+import { PickPlayer } from './pages/PickPlayer'
 import { Practice } from './pages/Practice'
 
 const useRoute = () =>
@@ -60,6 +62,8 @@ export function App() {
         <Notebook />
       ) : page === 'playbook' ? (
         <Playbook />
+      ) : route === 'player' ? (
+        <PickPlayer />
       ) : page === 'account' ? (
         <Account joining={route === 'join'} />
       ) : (
@@ -75,7 +79,8 @@ function Me({ here }: { here: boolean }) {
   const sync = useSync()
   return (
     <a className="me" href="#account" aria-current={here ? 'page' : undefined}>
-      {!link ? 'Sign in' : sync === 'signed-out' ? 'Sign in again' : link.username}
+      <You size={28} />
+      <span>{!link ? 'Sign in' : sync === 'signed-out' ? 'Sign in again' : link.username}</span>
     </a>
   )
 }

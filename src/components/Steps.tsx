@@ -8,6 +8,8 @@ import { Inline, Prose } from '../lib/text'
 import { CodeBlock } from './CodeView'
 import { Tick } from './Bench'
 import { Critter, nameOf } from './Critter'
+import { Huddle } from './Huddle'
+import type { Teammate } from './sprites'
 import { EagleEyeButton } from './Watch'
 
 /** The same shuffle every time for the same words, so nothing jumps about on a reload. */
@@ -33,7 +35,7 @@ export function Talk({ step }: { step: TalkStep }) {
   )
 }
 
-export function Choice({ step, onSolved }: { step: ChoiceStep; onSolved: () => void }) {
+export function Choice({ step, who, onSolved }: { step: ChoiceStep; who: Teammate; onSolved: () => void }) {
   const [picked, setPicked] = useState<number[]>([])
   const options = useMemo(() => shuffled(step.options, (o) => o.text), [step])
   const won = picked.some((i) => options[i].right)
@@ -60,11 +62,18 @@ export function Choice({ step, onSolved }: { step: ChoiceStep; onSolved: () => v
                 <span className={step.printed ? 'printed' : ''}>{option.text}</span>
                 {open && option.right && <Tick label="Right" />}
               </button>
-              {open && (
-                <p role="status">
-                  <Inline text={option.why} />
-                </p>
-              )}
+              {open &&
+                (i === picked.at(-1) ? (
+                  <Huddle who={who} good={option.right === true}>
+                    <p className="told">
+                      <Inline text={option.why} />
+                    </p>
+                  </Huddle>
+                ) : (
+                  <p className="why">
+                    <Inline text={option.why} />
+                  </p>
+                ))}
             </li>
           )
         })}
@@ -128,7 +137,7 @@ export function Sort({ step, onSolved }: { step: SortStep; onSolved: () => void 
   )
 }
 
-export function Arrange({ step, onSolved }: { step: ArrangeStep; onSolved: () => void }) {
+export function Arrange({ step, who, onSolved }: { step: ArrangeStep; who: Teammate; onSolved: () => void }) {
   const start = useMemo(() => shuffled(step.lines, (l) => l.trim()), [step])
   const [order, setOrder] = useState(start)
   const [say, setSay] = useState<{ ok: boolean; text: string } | null>(null)
@@ -185,15 +194,14 @@ export function Arrange({ step, onSolved }: { step: ArrangeStep; onSolved: () =>
         </button>
       </div>
       {say && (
-        <div className={say.ok ? 'win' : 'trouble'} role="status">
-          {say.ok && <Critter who="juno" mood="happy" size={72} />}
-          <div>
+        <Huddle who={who} good={say.ok}>
+          <div className={say.ok ? 'win' : 'trouble'}>
             {say.ok && <h3>That’s the one!</h3>}
             <p>
               <Inline text={say.text} />
             </p>
           </div>
-        </div>
+        </Huddle>
       )}
     </div>
   )

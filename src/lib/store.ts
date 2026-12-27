@@ -24,6 +24,8 @@ export interface Play {
 
 export interface Save {
   v: 1
+  /** The character they play as. Empty until they pick one. */
+  me: string
   name: string
   /** Lesson last opened, for the Continue button. */
   last: string
@@ -53,6 +55,7 @@ export interface Link {
 const KEY = 'whole-field'
 export const fresh: Save = {
   v: 1,
+  me: '',
   name: '',
   last: '',
   done: {},

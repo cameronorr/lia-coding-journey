@@ -1,6 +1,7 @@
+import { isPlayer, PLAYERS, type Player } from './players'
 import { BALL, spriteOf, type Fan, type Mood, type Sprite, type Teammate } from './sprites'
 
-export type Creature = Teammate | Fan
+export type Creature = Teammate | Fan | Player
 
 export const SpriteArt = ({ sprite }: { sprite: Sprite }) => (
   <g shapeRendering="crispEdges">
@@ -36,7 +37,7 @@ export function Critter({ who, mood, size = 96, label, className = '' }: Props) 
   )
 }
 
-export const nameOf = (who: Creature) => who[0].toUpperCase() + who.slice(1)
+export const nameOf = (who: Creature) => (isPlayer(who) ? PLAYERS[who].name : who[0].toUpperCase() + who.slice(1))
 
 export const Ball = ({ size = 22 }: { size?: number }) => (
   <svg className="ball" viewBox={`0 0 ${BALL.width} ${BALL.height}`} width={size} height={size} aria-hidden="true">

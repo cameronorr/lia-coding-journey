@@ -49,6 +49,7 @@ export function merge(base: Save, mine: Save, theirs: Save, joining = false): Sa
 
   return {
     v: 1,
+    me: pick(base.me, mine.me, theirs.me) || mine.me || theirs.me,
     name: pick(base.name, mine.name, theirs.name) || mine.name,
     last: pick(base.last, mine.last, theirs.last),
     done: map(base.done, mine.done, theirs.done),

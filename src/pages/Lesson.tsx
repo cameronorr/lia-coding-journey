@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Bench, calm } from '../components/Bench'
 import { CallThePlay } from '../components/CallThePlay'
 import { Critter } from '../components/Critter'
+import { You } from '../components/Huddle'
 import { Buddy, Crowd } from '../components/Fans'
-import { fans } from '../components/sprites'
+import { fans, type Teammate } from '../components/sprites'
 import { Arrange, Choice, Scout, Sort, Talk } from '../components/Steps'
 import { chapterOf, lessonAfter } from '../content'
 import { entryById } from '../content/playbook'
@@ -73,7 +74,7 @@ export function Lesson({ lesson }: { lesson: LessonType }) {
         </ol>
       </header>
       <div className="stage" ref={stage} key={id}>
-        <StepView step={step} id={id} code={save.code[id]} onSolved={onSolved} />
+        <StepView step={step} id={id} who={chapter.who} code={save.code[id]} onSolved={onSolved} />
       </div>
       <nav className="lesson-nav" aria-label="Lesson">
         <button type="button" onClick={() => go(at - 1)} disabled={at === 0}>
@@ -88,16 +89,16 @@ export function Lesson({ lesson }: { lesson: LessonType }) {
   )
 }
 
-function StepView({ step, id, code, onSolved }: { step: Step; id: string; code?: string; onSolved: () => void }) {
+function StepView({ step, id, who, code, onSolved }: { step: Step; id: string; who: Teammate; code?: string; onSolved: () => void }) {
   switch (step.kind) {
     case 'talk':
       return <Talk step={step} />
     case 'choice':
-      return <Choice step={step} onSolved={onSolved} />
+      return <Choice step={step} who={who} onSolved={onSolved} />
     case 'sort':
       return <Sort step={step} onSolved={onSolved} />
     case 'arrange':
-      return <Arrange step={step} onSolved={onSolved} />
+      return <Arrange step={step} who={who} onSolved={onSolved} />
     case 'scout':
       return <Scout step={step} onSolved={onSolved} />
     case 'call':
@@ -116,6 +117,7 @@ function StepView({ step, id, code, onSolved }: { step: Step; id: string; code?:
     case 'pitch':
       return (
         <Bench
+          who={who}
           exercise={step}
           code={code ?? step.starter}
           onCode={(next) => update((s) => ({ code: { ...s.code, [id]: next } }))}
@@ -139,7 +141,10 @@ function FullTime({ lesson, onReplay }: { lesson: LessonType; onReplay: () => vo
     <main className="fulltime">
       <section className="cheer">
         {!calm() && <Confetti />}
-        <Critter who={chapter.who} mood="happy" size={190} className="party" />
+        <div className="scorers">
+          <Critter who={chapter.who} mood="happy" size={190} className="party" />
+          <You hearing="win" size={190} />
+        </div>
         <h1>{chapterDone ? `${chapter.title}: complete` : 'Goal!'}</h1>
         <p>
           {chapterDone

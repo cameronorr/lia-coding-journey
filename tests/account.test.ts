@@ -105,12 +105,13 @@ beforeEach(() => {
 
 it('carries everything to a second device', async () => {
   const laptop = await device()
-  laptop.update(() => ({ name: 'Sam', done: { hello: true }, code: { a: 'print(1)' }, notes: [note('n', 'Bins')] }))
+  laptop.update(() => ({ name: 'Sam', me: 'hexie', done: { hello: true }, code: { a: 'print(1)' }, notes: [note('n', 'Bins')] }))
   await laptop.signIn('sam', 'password')
   const phone = await device()
   await phone.signIn('Sam ', 'password')
   expect(phone.save()).toEqual(laptop.save())
   expect(phone.save().notes[0].title).toBe('Bins')
+  expect(phone.save().me).toBe('hexie')
 })
 
 it('keeps work from both devices when they were apart', async () => {

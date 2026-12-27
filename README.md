@@ -70,7 +70,9 @@ use. Open the project in the Supabase dashboard and resume it. Nothing is lost, 
 | `src/content/playbook.ts` | One plain-words entry for every idea |
 | `src/content/drills.ts` | Extra programs for Call the play |
 | `src/python/runtime.py` | Runs code, records each moment, narrates it, explains errors, referees the pitch, checks answers |
-| `src/components/sprites.ts` | Every character, drawn as letters on a grid |
+| `src/components/sprites.ts` | The squad and the fans, drawn as letters on a grid |
+| `src/components/players.ts` | The characters you can choose to be. Add one here and it shows up in the picker |
+| `src/components/Huddle.tsx` | Feedback, as something the squad says to your character |
 | `src/lib/cheer.ts` | What the fans say |
 | `src/lib/store.ts` | What gets saved on the device |
 | `src/lib/account.ts` | Signing in, and keeping devices in step |

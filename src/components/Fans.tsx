@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { lineFor, onCheer, type CheerKind } from '../lib/cheer'
 import { Critter, type Creature } from './Critter'
+import { You } from './Huddle'
 import { fans } from './sprites'
 
 /** One fan with something to say. Reacts to what happens, and can be poked for a pep talk. */
@@ -16,6 +17,7 @@ export function Buddy({ mood, seed }: { mood: CheerKind; seed: number }) {
       <p key={said.n} role="status">
         {said.line}
       </p>
+      <You key={`you-${said.n}`} hearing={said.kind} size={56} />
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { update } from '../lib/store'
 import { Inline } from '../lib/text'
 import { CodeView } from './CodeView'
 import { Critter } from './Critter'
+import { You } from './Huddle'
 import { Field } from './Field'
 
 /** The learner taps the line they think runs next. The app runs the obvious ones and stops at the interesting ones. */
@@ -95,27 +96,37 @@ export function CallThePlay({ code, onDone }: { code: string; onDone?: () => voi
           </button>
         )}
       </div>
-      <p className="say" role="status">
-        {over ? (
-          `You called ${score.right} of ${score.asked} first time.`
-        ) : answered ? (
-          <>
-            <strong>{answered.first ? 'Yes! ' : 'There it is. '}</strong>
-            <Inline text={moment.say} />
-          </>
-        ) : missed.length > 1 ? (
-          <>
-            <strong>Here’s a nudge. </strong>
-            <Inline text={moment.say} />
-          </>
-        ) : missed.length === 1 ? (
-          'Not that one. Look at the values below. What would this line do with them?'
-        ) : now?.ask ? (
-          'The bright line is about to run. Tap the one that comes after it.'
-        ) : (
-          'This one just runs…'
-        )}
-      </p>
+      <div className="huddle">
+        <div>
+          <Critter who="pip" mood={over ? 'happy' : 'focus'} size={64} />
+          <p className="say" role="status">
+            {over ? (
+              `You called ${score.right} of ${score.asked} first time.`
+            ) : answered ? (
+              <>
+                <strong>{answered.first ? 'Yes! ' : 'There it is. '}</strong>
+                <Inline text={moment.say} />
+              </>
+            ) : missed.length > 1 ? (
+              <>
+                <strong>Here’s a nudge. </strong>
+                <Inline text={moment.say} />
+              </>
+            ) : missed.length === 1 ? (
+              'Not that one. Look at the values below. What would this line do with them?'
+            ) : now?.ask ? (
+              'The bright line is about to run. Tap the one that comes after it.'
+            ) : (
+              'This one just runs…'
+            )}
+          </p>
+          <You
+            key={`${round}-${missed.length}-${answered !== null}`}
+            hearing={over || answered ? 'win' : missed.length ? 'oops' : undefined}
+            size={64}
+          />
+        </div>
+      </div>
       <Field moment={moment} before={now ? undefined : moment} />
       {(over ? printed : printed.slice(0, moment.out)) && (
         <div className="said">
@@ -125,7 +136,6 @@ export function CallThePlay({ code, onDone }: { code: string; onDone?: () => voi
       )}
       {over && (
         <div className="controls">
-          <Critter who="pip" size={64} />
           <button
             type="button"
             onClick={() => {

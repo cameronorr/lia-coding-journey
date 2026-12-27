@@ -1,3 +1,5 @@
+import { isPlayer, PLAYERS, type Player, type PlayerArt } from './players'
+
 /**
  * Every character, drawn as pixels. One letter is one pixel and "." is see-through.
  * Most are drawn as a left half and mirrored; `extras` are painted on afterwards
@@ -157,6 +159,46 @@ function drawTeammate(who: Teammate, mood: Mood): Sprite {
   if (who === 'mochi' || who === 'kiwi') put(SHIRT_HEART, 9, 19)
 
   return compile(pixels, COATS[who])
+}
+
+// ---------------------------------------------------------------- The players
+
+function drawPlayer(who: Player, mood: Mood): Sprite {
+  const art: PlayerArt = PLAYERS[who]
+  const pixels = mirror([...art.ears, ...HEAD, ...BODY])
+  const put = (rows: string[], left: number, top: number) => paint(pixels, rows, left, top)
+  const both = (rows: string[], left: number, top: number) => {
+    put(rows, left, top)
+    for (const [y, row] of rows.entries()) put([[...row].reverse().join('')], 24 - left - row.length, top + y)
+  }
+  art.under?.forEach((part) => both(...part))
+
+  if (mood === 'happy') {
+    // Pale lines where the eyes sit on something dark.
+    const line = who === 'suki' ? 'w' : who === 'nori' ? 'y' : 'k'
+    both(['.' + line + '.', line + '.' + line], 5, 12)
+  } else if (art.eyes) {
+    const [white, pupil] = art.eyes
+    both([white.repeat(3), white.repeat(3), white.repeat(3)], 5, 11)
+    const seen = mood === 'focus' ? 'h' : pupil
+    put([seen + seen, seen + seen], 6, 12)
+    put([seen + seen, seen + seen], 16, 12)
+  } else {
+    both(['kkk', 'kkk', 'kkk'], 5, 11)
+    if (mood === 'focus') both(['h', 'h'], 6, 12)
+    put(['w'], 5, 11)
+    put(['w'], 16, 11)
+  }
+
+  put(...(art.nose ?? [['kk'], 11, 12]))
+  if (art.mouth === 'wide') put(mood === 'happy' ? ['kkkkkk', '.khhk.', '..kk..'] : ['k....k', '.kkkk.'], 9, 14)
+  else if (art.mouth !== 'none') put(mood === 'happy' ? ['kkkk', '.hh.'] : ['k..k', '.kk.'], 10, 14)
+  both(['hh'], ...(art.cheeks ?? [3, 14]))
+  const heart = art.heart ?? 'w'
+  put(['##..##', '######', '.####.', '..##..'].map((row) => row.replaceAll('#', heart)), 9, 20)
+  art.over?.forEach((part) => both(...part))
+  art.extras?.forEach((part) => put(...part))
+  return compile(pixels, { t: HOT, u: '#c21f70', ...art.coat })
 }
 
 // ---------------------------------------------------------------- The fans
@@ -329,7 +371,7 @@ export const BALL = compile(
 export const fans = Object.keys(FANS) as Fan[]
 const drawn = new Map<string, Sprite>()
 
-export function spriteOf(who: Teammate | Fan, mood: Mood = 'calm'): Sprite {
+export function spriteOf(who: Teammate | Fan | Player, mood: Mood = 'calm'): Sprite {
   const key = `${who}-${mood}`
   let sprite = drawn.get(key)
   if (!sprite) {
@@ -338,7 +380,8 @@ export function spriteOf(who: Teammate | Fan, mood: Mood = 'calm'): Sprite {
       const pixels = mirror(half)
       for (const [rows, left, top] of extras) paint(pixels, rows, left, top)
       sprite = compile(pixels, {})
-    } else sprite = drawTeammate(who as Teammate, mood)
+    } else if (isPlayer(who)) sprite = drawPlayer(who, mood)
+    else sprite = drawTeammate(who as Teammate, mood)
     drawn.set(key, sprite)
   }
   return sprite

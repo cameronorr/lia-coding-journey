@@ -4,14 +4,17 @@ import { runPython, usePythonStatus, wakePython } from '../lib/python'
 import { request, type RunResult } from '../lib/request'
 import { cheer } from '../lib/cheer'
 import { Inline } from '../lib/text'
-import { Critter } from './Critter'
 import { EagleEye } from './EagleEye'
 import { Editor } from './Editor'
+import { Huddle } from './Huddle'
 import { Pitch } from './Pitch'
+import type { Teammate } from './sprites'
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface Props {
+  /** Who gives the feedback. */
+  who?: Teammate
   code: string
   onCode: (code: string) => void
   /** Left out in free play, where nothing is being checked. */
@@ -23,7 +26,7 @@ interface Props {
 }
 
 /** Write code, play it, see what happened. Every exercise and free play use this. */
-export function Bench({ code, onCode, exercise, inputs, onSolved, children, extra }: Props) {
+export function Bench({ who = 'mochi', code, onCode, exercise, inputs, onSolved, children, extra }: Props) {
   const status = usePythonStatus()
   const [result, setResult] = useState<RunResult | null>(null)
   const [ranCode, setRanCode] = useState('')
@@ -181,7 +184,7 @@ export function Bench({ code, onCode, exercise, inputs, onSolved, children, extr
     if (!result || !run) return null
     const caught = result.ok && run.error
     return (
-      <div className="feedback" role="status">
+      <div className="feedback">
         {run.out && !matches && (
           <div className="said light">
             <h4>Printed</h4>
@@ -189,25 +192,28 @@ export function Bench({ code, onCode, exercise, inputs, onSolved, children, extr
           </div>
         )}
         {run.error && !caught && (
-          <div className="trouble">
-            <p>
-              {run.error.line && !matches && <strong>Line {run.error.line}. </strong>}
-              <Inline text={run.error.say} />
-            </p>
-            {run.error.raw && <pre>{run.error.raw}</pre>}
-          </div>
+          <Huddle who={who} good={false}>
+            <div className="trouble">
+              <p>
+                {run.error.line && !matches && <strong>Line {run.error.line}. </strong>}
+                <Inline text={run.error.say} />
+              </p>
+              {run.error.raw && <pre>{run.error.raw}</pre>}
+            </div>
+          </Huddle>
         )}
         {!run.error && !result.ok && result.feedback && (
-          <div className="trouble">
-            <p className="lines">
-              <Inline text={result.feedback} />
-            </p>
-          </div>
+          <Huddle who={who} good={false}>
+            <div className="trouble">
+              <p className="lines">
+                <Inline text={result.feedback} />
+              </p>
+            </div>
+          </Huddle>
         )}
         {solved && (
-          <div className="win">
-            <Critter who="mochi" mood="happy" size={72} />
-            <div>
+          <Huddle who={who} good>
+            <div className="win">
               <h3>{matches ? 'Goal!' : caught ? 'Caught it!' : 'That’s it!'}</h3>
               {exercise?.after && (
                 <p>
@@ -215,7 +221,7 @@ export function Bench({ code, onCode, exercise, inputs, onSolved, children, extr
                 </p>
               )}
             </div>
-          </div>
+          </Huddle>
         )}
         {!run.out && !run.error && !matches && !solved && !result.feedback && <p className="note">It ran, but it didn’t print anything.</p>}
       </div>

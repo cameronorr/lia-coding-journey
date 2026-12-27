@@ -2,6 +2,8 @@ import { useState, type CSSProperties } from 'react'
 import { Tick } from '../components/Bench'
 import { Ball, Critter } from '../components/Critter'
 import { Crowd } from '../components/Fans'
+import { You } from '../components/Huddle'
+import { isPlayer, PLAYERS } from '../components/players'
 import { chapters, lessonById, lessons } from '../content'
 import type { Chapter } from '../content/types'
 import { update, useLink, useSave, type Save } from '../lib/store'
@@ -14,7 +16,7 @@ const SPOTS = [
   { x: 43, y: 79, mx: 28, my: 39 },
   { x: 58, y: 55, mx: 73, my: 54 },
   { x: 72, y: 76, mx: 28, my: 69 },
-  { x: 86, y: 50, mx: 66, my: 84 },
+  { x: 86, y: 50, mx: 66, my: 86 },
 ]
 
 const WING = [
@@ -58,7 +60,7 @@ export function Home() {
 
   const kickOff = () => {
     if (name.trim()) update(() => ({ name: name.trim() }))
-    location.hash = target.id
+    location.hash = isPlayer(save.me) ? target.id : 'player'
   }
 
   return (
@@ -105,6 +107,14 @@ export function Home() {
               {started ? (upNext ? `Continue: ${upNext.title}` : 'Play it all again') : 'Kick off'}
             </button>
           </form>
+          {started && (
+            <p className="elsewhere">
+              {isPlayer(save.me) && `Playing as ${PLAYERS[save.me].name}. `}
+              <a href="#player" className={isPlayer(save.me) ? undefined : 'button'}>
+                {isPlayer(save.me) ? 'Swap' : 'Pick a character to be you'}
+              </a>
+            </p>
+          )}
           {!link && (
             <p className="elsewhere">
               {started ? (
@@ -140,6 +150,7 @@ export function Home() {
                     <span className="stand">
                       <Critter who={chapter.who} size={104} mood={played === chapter.lessons.length ? 'happy' : here ? 'focus' : 'calm'} />
                       {here && <Ball size={30} />}
+                      {here && <You size={80} />}
                     </span>
                     <strong>{chapter.title}</strong>
                     <span className="dots" role="img" aria-label={`${played} of ${chapter.lessons.length} lessons played`}>
