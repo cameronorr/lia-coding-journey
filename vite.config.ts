@@ -12,7 +12,7 @@ const FILES: Record<string, string> = {
   'pyodide-lock.json': 'application/json',
 }
 
-/** Serves Python from this site, so the app needs no other server. Set VITE_PYODIDE_URL to load it from elsewhere. */
+/** Serves Python from this site, so the app needs no other server. */
 function bundledPython(): Plugin {
   return {
     name: 'bundled-python',
@@ -25,7 +25,6 @@ function bundledPython(): Plugin {
       })
     },
     generateBundle() {
-      if (process.env.VITE_PYODIDE_URL) return
       for (const file of Object.keys(FILES)) {
         this.emitFile({ type: 'asset', fileName: `pyodide/${file}`, source: readFileSync(join(PYODIDE, file)) })
       }

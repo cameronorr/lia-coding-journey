@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { RunRequest, RunResult } from './request'
 
-const BASE: string = import.meta.env.VITE_PYODIDE_URL || new URL('pyodide/', document.baseURI).href
+const BASE = new URL('pyodide/', document.baseURI).href
 const TIME_LIMIT = 8000
 
 type Status = 'asleep' | 'waking' | 'ready' | 'failed'
