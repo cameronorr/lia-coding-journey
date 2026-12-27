@@ -6,8 +6,10 @@ import '@fontsource/jersey-10/latin-400.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { startSyncing } from './lib/account'
 import './styles.css'
 
+startSyncing()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

@@ -4,7 +4,7 @@ import { Ball, Critter } from '../components/Critter'
 import { Crowd } from '../components/Fans'
 import { chapters, lessonById, lessons } from '../content'
 import type { Chapter } from '../content/types'
-import { update, useSave, type Save } from '../lib/store'
+import { update, useLink, useSave, type Save } from '../lib/store'
 import { Inline } from '../lib/text'
 
 /** Where each chapter stands, in percent: wide screens, then narrow ones. */
@@ -48,6 +48,7 @@ const nextIn = (chapter: Chapter, save: Save) => chapter.lessons.find((l) => !(l
 
 export function Home() {
   const save = useSave()
+  const link = useLink()
   const [name, setName] = useState('')
   const started = save.last !== '' || Object.keys(save.done).length > 0
   const last = lessonById.get(save.last)
@@ -104,6 +105,19 @@ export function Home() {
               {started ? (upNext ? `Continue: ${upNext.title}` : 'Play it all again') : 'Kick off'}
             </button>
           </form>
+          {!link && (
+            <p className="elsewhere">
+              {started ? (
+                <>
+                  <a href="#join">Make an account</a> to play on your other devices too.
+                </>
+              ) : (
+                <>
+                  Already playing? <a href="#account">Sign in</a>
+                </>
+              )}
+            </p>
+          )}
         </div>
 
         <div className="formation">

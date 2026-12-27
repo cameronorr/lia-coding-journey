@@ -38,8 +38,20 @@ export interface Save {
   plays: Play[]
 }
 
+/** What ties this device to an account. */
+export interface Link {
+  user: string
+  username: string
+  /** The save when this device and the account last agreed, so later changes on either side can be told apart. */
+  base: Save
+  /** The version `base` has in the account. 0 means nothing is stored there yet, and -1 that we haven't looked. */
+  version: number
+  /** What we last sent, until we hear that it arrived. */
+  sent?: Save
+}
+
 const KEY = 'whole-field'
-const fresh: Save = {
+export const fresh: Save = {
   v: 1,
   name: '',
   last: '',
@@ -52,34 +64,54 @@ const fresh: Save = {
   plays: [],
 }
 
-function load(): Save {
+function load(): { save: Save; link: Link | null } {
   try {
-    return { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    const { link = null, ...save } = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    return { save: { ...fresh, ...save }, link }
   } catch {
-    return fresh
+    return { save: fresh, link: null }
   }
 }
 
-let save = load()
+let { save, link } = load()
 const listeners = new Set<() => void>()
+const editors = new Set<() => void>()
+const tellAll = () => listeners.forEach((tell) => tell())
 
-export function update(change: (save: Save) => Partial<Save>) {
-  save = { ...save, ...change(save) }
+/** Replaces everything at once. The save and its link are stored together, so they can never disagree. */
+export function adopt(nextSave: Save, nextLink: Link | null) {
+  save = nextSave
+  link = nextLink
   try {
-    localStorage.setItem(KEY, JSON.stringify(save))
+    localStorage.setItem(KEY, JSON.stringify({ ...save, link: link ?? undefined }))
   } catch {
     // Private windows can refuse storage. The app still works until it's closed.
   }
-  listeners.forEach((tell) => tell())
+  tellAll()
 }
 
-export const readSave = () => save
+export function update(change: (save: Save) => Partial<Save>) {
+  adopt({ ...save, ...change(save) }, link)
+  editors.forEach((tell) => tell())
+}
 
-export const useSave = () =>
-  useSyncExternalStore(
-    (tell) => (listeners.add(tell), () => void listeners.delete(tell)),
-    () => save,
-  )
+/** Calls back after each change made here, but not after changes that arrive from the account. */
+export const onEdit = (tell: () => void) => void editors.add(tell)
+
+// Another tab saved something: use it, so that two open tabs don't undo each other.
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (event) => {
+    if (event.key !== KEY) return
+    ;({ save, link } = load())
+    tellAll()
+  })
+
+export const readSave = () => save
+export const readLink = () => link
+
+const listen = (tell: () => void) => (listeners.add(tell), () => void listeners.delete(tell))
+export const useSave = () => useSyncExternalStore(listen, () => save)
+export const useLink = () => useSyncExternalStore(listen, () => link)
 
 export const newId = () => Math.random().toString(36).slice(2, 9)
 

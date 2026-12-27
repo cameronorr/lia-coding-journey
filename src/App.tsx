@@ -2,7 +2,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { CopyButton } from './components/CopyButton'
 import { Critter } from './components/Critter'
 import { lessonById } from './content'
-import { exportSave, importSave, useSave } from './lib/store'
+import { useSync } from './lib/account'
+import { exportSave, importSave, useLink, useSave } from './lib/store'
+import { Account } from './pages/Account'
 import { Home } from './pages/Home'
 import { Lesson } from './pages/Lesson'
 import { Notebook } from './pages/Notebook'
@@ -28,7 +30,7 @@ const LINKS = [
 export function App() {
   const route = useRoute()
   const lesson = lessonById.get(route)
-  const page = lesson ? 'home' : route === 'calls' ? 'practice' : LINKS.some(([id]) => id === route) ? route : 'home'
+  const page = lesson ? 'home' : route === 'calls' ? 'practice' : route === 'join' ? 'account' : route === 'account' ? route : LINKS.some(([id]) => id === route) ? route : 'home'
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -48,6 +50,7 @@ export function App() {
             </a>
           ))}
         </nav>
+        <Me here={page === 'account'} />
       </header>
       {lesson ? (
         <Lesson key={lesson.id} lesson={lesson} />
@@ -57,6 +60,8 @@ export function App() {
         <Notebook />
       ) : page === 'playbook' ? (
         <Playbook />
+      ) : page === 'account' ? (
+        <Account joining={route === 'join'} />
       ) : (
         <Home />
       )}
@@ -65,18 +70,36 @@ export function App() {
   )
 }
 
+function Me({ here }: { here: boolean }) {
+  const link = useLink()
+  const sync = useSync()
+  return (
+    <a className="me" href="#account" aria-current={here ? 'page' : undefined}>
+      {!link ? 'Sign in' : sync === 'signed-out' ? 'Sign in again' : link.username}
+    </a>
+  )
+}
+
 function Backup() {
   useSave() // so the copied text is always current
+  const link = useLink()
   const [text, setText] = useState('')
   const [said, setSaid] = useState('')
   return (
     <footer>
-      <p>
-        Everything runs in your browser. Your code, notes and progress stay on this device, and no AI is involved. Clearing your browser’s data
-        clears them too, so keep a backup.
-      </p>
+      {link ? (
+        <p>
+          Your code runs in your browser, and no AI is involved. Your code, notes and progress are kept on this device and in{' '}
+          <a href="#account">your account</a>.
+        </p>
+      ) : (
+        <p>
+          Everything runs in your browser. Your code, notes and progress stay on this device, and no AI is involved. Clearing your browser’s data
+          clears them too, so <a href="#join">make an account</a> or keep a backup.
+        </p>
+      )}
       <details>
-        <summary>Back up or move to another device</summary>
+        <summary>Keep a backup</summary>
         <CopyButton text={exportSave()} label="Copy my backup" />
         <form
           onSubmit={(event) => {

@@ -264,6 +264,25 @@ summary {
   background: var(--pink);
   color: var(--ink);
 }
+.bar nav {
+  margin-left: auto;
+}
+.me {
+  max-width: 13rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 9px 13px;
+  box-shadow: inset 0 0 0 3px var(--pink);
+  color: var(--pink);
+  font: 400 1.36rem var(--pixel);
+  text-decoration: none;
+}
+.me:hover,
+.me[aria-current] {
+  background: var(--pink);
+  color: var(--ink);
+}
 .checks,
 .hero::after,
 .cheer::after,
@@ -786,6 +805,59 @@ main:not(.home, .fulltime) {
 .fields {
   display: grid;
   gap: 20px;
+}
+
+/* ------------------------------------------------ Accounts */
+
+.account {
+  min-height: 60vh;
+  padding-top: clamp(24px, 4vw, 56px);
+}
+.account .talk > div {
+  max-width: 560px;
+}
+.account h1 {
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.account .lead {
+  margin: 14px 0 24px;
+}
+.account .controls {
+  margin-top: 6px;
+}
+.account .chance,
+.stuck {
+  margin-bottom: 24px;
+}
+.stuck {
+  display: grid;
+  gap: 16px;
+}
+.account details {
+  margin-top: 18px;
+  border-top: 4px solid var(--ink);
+  padding-top: 8px;
+}
+.account details .fields {
+  justify-items: start;
+  padding-block: 8px 20px;
+}
+.password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  width: 100%;
+}
+.password label {
+  grid-column: 1 / -1;
+}
+.elsewhere {
+  font-size: 1rem !important;
+}
+.elsewhere a {
+  color: inherit;
 }
 
 /* ------------------------------------------------ The bench */
@@ -1451,6 +1523,18 @@ legend {
   }
 }
 @media (max-width: 860px) {
+  .bar {
+    position: static;
+    flex-wrap: wrap;
+  }
+  .bar nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .me {
+    max-width: 9.5rem;
+  }
   .formation {
     height: 960px;
     margin-top: 28px;
@@ -1469,14 +1553,6 @@ legend {
   }
 }
 @media (max-width: 640px) {
-  .bar {
-    position: static;
-    flex-wrap: wrap;
-  }
-  .bar nav {
-    width: 100%;
-    justify-content: space-between;
-  }
   .bar nav a {
     padding-inline: 8px;
   }
