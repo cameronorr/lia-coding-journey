@@ -36,6 +36,7 @@ export default defineConfig({
   // Relative paths, so the build works from any folder on any host.
   base: './',
   plugins: [react(), bundledPython()],
+  define: { __VERSION__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev') },
   worker: { format: 'es' },
   build: { target: 'es2023', chunkSizeWarningLimit: 900 },
 })
